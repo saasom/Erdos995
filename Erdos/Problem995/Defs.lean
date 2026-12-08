@@ -12,8 +12,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Erdős Problem 995 — Core Definitions
 
-Matches `FormalConjectures/ErdosProblems/995.lean` and
-`FormalConjecturesForMathlib/NumberTheory/Lacunary.lean` verbatim.
+At upstream revision `599cfdfc8758de33186b134b3da34563305b7e9c` of
+`google-deepmind/formal-conjectures`, `partialSum` has the same defining expression.
+We restate `IsLacunary` with explicit coercions and package the proposition of
+`Erdos995.erdos_995` as the local definition `Erdos995Statement`.
 -/
 
 @[expose] public section

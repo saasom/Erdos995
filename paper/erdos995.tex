@@ -23,6 +23,8 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\E}{\mathbb{E}}
 \renewcommand{\P}{\mathbb{P}}
+\renewcommand{\_}{\textunderscore\allowbreak}
+\emergencystretch=1.5em
 
 \title[Erd\H{o}s Problem \#995: Sharp $L^2$ Growth Scale in Lean~4]{%
   The Sharp Universal $L^2$ Growth Scale for Lacunary Dilates\\
@@ -33,143 +35,200 @@
 \begin{document}
 
 \begin{abstract}
-Let $(n_k)_{k \ge 0}$ be a lacunary sequence of positive integers and let
-$f \in L^2([0,1])$ have mean zero. Erd\H{o}s Problem~\#995 asks whether
-$S_N(\alpha) = \sum_{k < N} f(\{\alpha n_k\})$ always satisfies
-$S_N(\alpha) = o\bigl(N\sqrt{\log\log N}\bigr)$ for Lebesgue-almost every
+In the formal statement of Erd\H{o}s Problem~\#995, let $n : \N \to \N$ be a lacunary
+sequence (meaning some $c > 1$ satisfies $c\,n_k < n_{k+1}$ for all sufficiently large $k$)
+and let $f \in L^2([0,1])$ be a real-valued function with $\int_0^1 f = 0$. The modern
+formulation asks whether $S_N(\alpha) = \sum_{0 \le k < N} f(\{\alpha n_k\})$ always
+satisfies $S_N(\alpha) = o\bigl(N\sqrt{\log\log N}\bigr)$ for Lebesgue-almost every
 $\alpha \in [0,1]$. The answer is \textbf{no}: the sharp universal almost-everywhere
-scale is $o\bigl(N\sqrt{\log N}\bigr)$. This follows from results of Quas--Wierdl
-(2010) and was recently illustrated explicitly up to an $\varepsilon$-loss by Ho (2026).
-Here we record a completely elementary, self-contained proof of both directions---a
-7-line dyadic truncation upper bound valid for arbitrary positive integer sequences and a
-direct dyadic-spike circle construction beating every prescribed gauge
-$b_N = o(\sqrt{\log N})$---together with a Mathlib-only, kernel-checked Lean~4
-formalization matching the exact statement in Google DeepMind's
-\texttt{formal-conjectures} repository.
+scale is $o\bigl(N\sqrt{\log N}\bigr)$, which for large $N$ exceeds $N\sqrt{\log\log N}$
+by the polylogarithmic factor $\sqrt{\log N / \log\log N}$. The sharp universal upper
+endpoint and fixed-sequence lower examples follow from Quas--Wierdl (2010, Theorems~2.3
+and~B(2)), while Ho (2026, Theorem~1.2 at $p=2$) gave an explicit repeated-spike
+construction beating $N(\log N)^{1/2-\varepsilon}$ for every $\varepsilon > 0$. Here we
+record the direct, self-contained proof formalized in Lean~4 (importing only Mathlib)
+and aligned with Google DeepMind's \texttt{formal-conjectures} repository: an
+excess-summation upper bound valid for every sequence of positive integers, and an
+adaptation of Ho's repeated-spike construction on the circle (without ergodic
+transference) beating every prescribed real gauge $b_N = o(\sqrt{\log N})$.
 \end{abstract}
 
 \maketitle
 
 \section{Main results}
 
-For a sequence of positive integers $n : \N \to \N$ and a function $f : \R \to \R$, define
+In the formal statement $n : \N \to \N$, and the partial sum is taken over $0 \le k < N$:
 \[
   S_N(\alpha) \coloneqq \sum_{k=0}^{N-1} f\bigl(\{\alpha n_k\}\bigr),
 \]
 where $\{x\} = x - \lfloor x \rfloor \in [0,1)$ denotes the fractional part. Call
-$(n_k)$ \emph{lacunary} if there exists $c > 1$ such that $n_{k+1} > c\,n_k$ for all
-sufficiently large $k$.
+$(n_k)$ \emph{lacunary} if there exists $c > 1$ such that $c\,n_k < n_{k+1}$ for all
+sufficiently large $k$. The universal upper theorem separately assumes $n_k > 0$ for every
+$k$.
 
 \begin{theorem}[Sharp universal $L^2$ growth scale for Erd\H{o}s \#995]\label{thm:995}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(Universal upper bound)} For every sequence of positive integers
-        $(n_k)_{k \ge 0}$ and every $f \in L^2([0,1])$,
+  \item \emph{(Universal upper bound)} For every sequence $n : \N \to \N$ with $n_k > 0$
+        for every $k$ and every real $f \in L^2([0,1])$,
         \[
           S_N(\alpha) = o\!\left(N\sqrt{\log N}\right)
           \qquad\text{for Lebesgue-a.e.\ }\alpha \in [0,1].
         \]
-  \item \emph{(Matching lacunary lower bound)} For every sequence $b : \N \to \R$
+  \item \emph{(Matching lacunary lower bound)} For every real sequence $b : \N \to \R$
         satisfying $b_N = o(\sqrt{\log N})$, there exist a lacunary sequence
-        $(n_k)_{k \ge 0}$ and a function $f \in L^2([0,1])$ with $\int_0^1 f = 0$ such that
+        $n : \N \to \N$ and a real function $f \in L^2([0,1])$ with $\int_0^1 f = 0$
+        such that
         \[
           \limsup_{N \to \infty} \frac{S_N(\alpha)}{N \max(1, b_N)} = +\infty
           \qquad\text{for Lebesgue-a.e.\ }\alpha \in [0,1].
         \]
-  \item \emph{(Disproof of Erd\H{o}s \#995)} Taking $b_N = \sqrt{\log\log N}$, the
-        universal statement $S_N(\alpha) = o\bigl(N\sqrt{\log\log N}\bigr)$ a.e.\ is
-        false, and the same witness independently recovers the exact statement of
-        Erd\H{o}s's 1949 lower bound~\cite{Erdos1949}:
-        $\limsup_{N\to\infty} S_N(\alpha)/\bigl(N(\log\log N)^{1/2-\varepsilon}\bigr)
-        = +\infty$ a.e.\ simultaneously for every $\varepsilon > 0$.
+  \item \emph{(Disproof of Erd\H{o}s \#995 and historical lower bound)} Taking
+        $g_0(N) = \sqrt{\log\log N}$, the universal statement
+        $S_N(\alpha) = o\bigl(N\sqrt{\log\log N}\bigr)$ a.e.\ is false. Moreover, there
+        is one pair $(n,f)$ (lacunary $n$, mean-zero real $f \in L^2([0,1])$) such that,
+        for every $\varepsilon > 0$,
+        \[
+          \limsup_{N\to\infty}
+            \frac{S_N(\alpha)}{N(\log\log N)^{1/2-\varepsilon}} = +\infty
+          \qquad\text{for Lebesgue-a.e.\ }\alpha \in [0,1].
+        \]
 \end{enumerate}
 \end{theorem}
 
 \begin{remark}[Literature attribution]
-Part~(1) and the existence of counterexamples beating every $o(N\sqrt{\log N})$ gauge
-along $n_k = 2^{2^k}$ follow from Theorems~B and~2.3 of Quas--Wierdl~\cite{QuasWierdl2010}
-applied to the doubling map at iterate times $2^k$. An explicit lacunary counterexample
-reaching $N(\log N)^{1/2-\varepsilon}$ was also constructed by Ho~\cite{Ho2026}, who asked
-in~\S 8 about removing the $\varepsilon$-loss. The direct circle proof below removes the
-$\varepsilon$-loss for every prescribed gauge $b_N = o(\sqrt{\log N})$ without invoking
-ergodic transference, and is short enough to formalize directly from Mathlib alone.
+Erd\H{o}s proved $\limsup S_N / N = +\infty$ almost everywhere in Theorem~1, equation~(3),
+of his 1949 paper~\cite{Erdos1949}. On p.~52 he announced the quantitative double-log
+strengthening in~(6) as a modification of that construction and stated the upper estimate
+in~(7). In 1964~\cite[p.~58]{Erdos1964}, equation~(15) explicitly states that one example
+works for every $\varepsilon > 0$, and~(16) states the upper estimate.
+
+Quas--Wierdl's Theorem~2.3~\cite{QuasWierdl2010}, applied to dyadic averages of positive
+integer dilations with weights $t^{-1/2}$, gives the universal upper endpoint by
+interpolation. Their Theorem~B(2), applied to the doubling map at times $2^k$, gives a
+lower example along the fixed sequence $2^{2^k}$ for each prescribed positive normalization
+$M_N = o(N\sqrt{\log N})$. Ho's Theorem~1.2 at $p=2$~\cite{Ho2026} gives one explicit
+lacunary example beating $N(\log N)^{1/2-\varepsilon}$ for every positive exponent loss
+$\varepsilon > 0$, and~\S 8 asks about removing the $\varepsilon$-loss. The lower proof
+below adapts Ho's repeated-spike construction directly on the circle without ergodic
+transference: one zero word raises every new term of a dyadic trial, and for a prescribed
+real gauge $b_N = o(\sqrt{\log N})$, stage $s$ chooses a scale $r$ and runs $(s+1)r^2$
+trials so that its height $r/2^s$ is at least $4(s+1)\max(1,b_N)$ at every trial endpoint.
 \end{remark}
 
-\section{Self-contained proofs}
+\section{Self-contained proofs (as formalized in Lean~4)}
 
-\subsection{Proof of Theorem~\ref{thm:995}(1): dyadic truncation}
-Write $X_k(\alpha) = |f(\{\alpha n_k\})|$ and $X(\alpha) = |f(\alpha)|$. Since
-$\alpha \mapsto \{\alpha m\}$ preserves Lebesgue measure on $[0,1]$ for every integer
-$m \ge 1$, each $X_k$ has the same law as $X$. Fix $\eta > 0$ and set
-$u_t = \eta \sqrt{t}$. If $2^{-t}\sum_{k < 2^t} X_k > 2 u_t$, then the truncated excess
-above $u_t$ satisfies $2^{-t}\sum_{k < 2^t} X_k \mathbf{1}_{X_k > u_t} > u_t$. Applying
-Markov's inequality, linearity of expectation, and Tonelli's theorem gives
+\subsection{Proof of Theorem~\ref{thm:995}(1): positive-excess summation (\texttt{Upper.lean})}
+For $t \ge 0$ and $\eta > 0$, put $e_t(y) \coloneqq (|y|/\sqrt{t+1} - \eta)_+$.
+Telescoping with $u_t = \min(\sqrt{t}, |y|/\eta)$ gives
 \[
-  \sum_{t=1}^{\infty} \P\!\left(2^{-t}\sum_{k < 2^t} X_k > 2 u_t\right)
-  \le \sum_{t=1}^{\infty} \frac{1}{\eta \sqrt{t}}\, \E\bigl[X \mathbf{1}_{X > \eta\sqrt{t}}\bigr]
-  = \E\!\left[X \sum_{1 \le t < (X/\eta)^2} \frac{1}{\eta\sqrt{t}}\right]
-  \le \frac{2}{\eta^2}\, \E[X^2] < \infty,
+  \sum_{t < m} e_t(y) \le \frac{2y^2}{\eta}
 \]
-using $\sum_{t=1}^{M} t^{-1/2} \le 2\sqrt{M}$. By the first Borel--Cantelli lemma along
-a countable sequence $\eta \downarrow 0$, almost surely
-$2^{-t}\sum_{k < 2^t} X_k = o(\sqrt{t})$. For any $2^{t-1} \le N < 2^t$, nonnegativity of
-$X_k$ gives $|S_N|/N \le 2 \cdot 2^{-t}\sum_{k < 2^t} X_k = o(\sqrt{\log N})$. \qed
-
-\subsection{Proof of Theorem~\ref{thm:995}(2)--(3): direct dyadic spikes}
-We construct $(n_k)$ as powers of $2$ with strictly increasing exponents and build $f$ as
-an orthogonal sum of rare zero-word indicators across disjoint binary digit blocks.
-
-Start with $n_0 = 2$. At stage $s \ge 1$, let $P$ be the number of terms already selected
-and set $\lambda_s = 4^{-s}$. Choose a trial count $T \ge 2s^2$ large enough (depending
-only on $s$, $P$, and the prescribed gauge $b$) that
+for every $m \ge 1$ and $y \in \R$. Let
 \[
-  \sqrt{\frac{\lambda_s T}{s^2}} \ge 4 s \max\!\left(1,\, \max_{N \le P 2^T} b_N\right),
+  D_t(\alpha) \coloneqq \frac{1}{2^{t+1}} \sum_{k=0}^{2^{t+1}-1}
+    e_t\bigl(f(\{\alpha n_k\})\bigr).
 \]
-which is possible since $b_N = o(\sqrt{\log N})$ implies $\max_{N \le P 2^T} b_N =
-o(\sqrt{T})$ as $T \to \infty$ for fixed $P$. Perform $T$ trials of run lengths
-$\ell_r = 2^r P$ ($0 \le r < T$), so each run doubles the prefix length and the final
-stage endpoint is $P 2^T$. Set $L = 2^T P$ and choose a dyadic probability $p = 2^{-d}$
-with $s^2/(2T) < Lp \le s^2/T$. Put $H = \sqrt{\lambda_s/(Lp(1-p))} \ge \sqrt{\lambda_s T}/s$.
-
-Let $I_j(\alpha) \coloneqq \mathbf{1}_{[0, 2^{-d})}(\{2^j \alpha\})$ indicate that the $d$
-binary digits starting at position $j$ are all zero, and define the stage-$s$ block
+Because each $n_k > 0$, the dilation $\alpha \mapsto \{\alpha n_k\}$ preserves Lebesgue
+measure on $[0,1]$, so $\int_0^1 D_t = \int_0^1 e_t(f)$. Tonelli's theorem gives
 \[
-  F_s(\alpha) \coloneqq H \sum_{i=0}^{L-1} \bigl(I_{U_s + i d}(\alpha) - p\bigr),
+  \int_0^1 \sum_{t=0}^{\infty} D_t(\alpha)\,d\alpha
+  = \sum_{t=0}^{\infty} \int_0^1 e_t(f(x))\,dx
+  \le \frac{2}{\eta} \int_0^1 f(x)^2\,dx < \infty,
 \]
-where $U_s$ is placed past all digit positions used by earlier stages. The $L$ words
-$I_{U_s + id}$ use disjoint binary digits and are therefore independent $\mathrm{Bernoulli}(p)$
-variables, so $\int_0^1 F_s = 0$, $\|F_s\|_2^2 = \lambda_s$, and distinct stages are
-pairwise orthogonal. Moreover $F_s \ge -H L p = -\sqrt{\lambda_s L p / (1-p)} \ge -\sqrt{2\lambda_s}$,
-so $C \coloneqq \sum_{s \ge 1} H_s L_s p_s < \infty$ and $f = \sum_{s \ge 1} F_s$
-converges in $L^2([0,1])$ and almost everywhere with $\int_0^1 f = 0$.
+whence $\sum_{t=0}^{\infty} D_t(\alpha) < \infty$ almost everywhere, and in particular
+$D_t(\alpha) \to 0$ as $t \to \infty$. Intersecting over the countable family
+$\eta = 1/(j+1)$ ($j \in \N$) gives a single full-measure set on which $D_t(\alpha) \to 0$
+for every $\eta = 1/(j+1)$. Given $\varepsilon > 0$, pick $j$ with
+$\eta = 1/(j+1) < \varepsilon/8$. For $N \ge 1$ with $t = \lfloor \log_2 N \rfloor$, we
+eventually have $D_t(\alpha) \le \eta$, $2^{t+1} \le 2N$, and
+$\sqrt{t+1} \le 2\sqrt{\log N}$. Summing the pointwise inequality
+$|f(\{\alpha n_k\})| \le \sqrt{t+1}\,\bigl(\eta + e_t(f(\{\alpha n_k\}))\bigr)$ over
+$0 \le k < N < 2^{t+1}$ gives
+\[
+  |S_N(\alpha)| \le \sqrt{t+1}\cdot 2^{t+1}\bigl(\eta + D_t(\alpha)\bigr)
+  \le 2\sqrt{\log N}\cdot 2N \cdot 2\eta
+  = 8\eta N\sqrt{\log N}
+  < \varepsilon N\sqrt{\log N}. \qed
+\]
 
-Within each trial of length $\ell \le L/2$, select dilates $n = 2^{M + j d}$ for
-$0 \le j < \ell$, placing $M$ past all earlier exponents so that every trial inspects
-fresh binary digits relative to all prior trials. Because $\{2^{M+jd}\alpha\}$ shifts the
-binary digits of $\alpha$ left by $M + jd$, any zero word at offset $U_s + (i + j)d + M$
-with $\ell - 1 \le i + j \le L - 1$ contributes $H$ to \emph{all} $\ell$ terms of the
-trial simultaneously. There are $L - \ell + 1 \ge L/2$ such common words per trial, so
-the probability of no common hit across the $T$ independent trials of stage $s$ is at most
-$(1-p)^{TL/2} \le e^{-TLp/2} \le e^{-s^2/4}$, which is summable in $s$. On a hit in a
-trial of length $\ell$ ending at $N = 2\ell$, every one of the $\ell$ new terms is at
-least $H - C$ and every preceding term is at least $-C$, whence
-$S_N(\alpha)/N \ge H/2 - C \ge s \max(1, b_N)$ for all large $s$. By Borel--Cantelli,
-almost every $\alpha$ succeeds in all sufficiently large stages, proving part~(2) and
-immediately yielding part~(3). \qed
+\subsection{Proof of Theorem~\ref{thm:995}(2)--(3): adapted repeated-spike construction (\texttt{Lower.lean}, \texttt{Final.lean})}
+Index stages by $s \ge 0$. Write $a = \mathrm{cut}(s)$, with $\mathrm{cut}(0) = 0$. At
+stage $s$, choose an integer scale $r \ge 2$, set $T = (s+1)r^2$,
+$\mathrm{cut}(s+1) = a + T$, $W = 2^{a+T}$, $d = W r^2$, $p = 1/d$, and $H = r/2^s$.
+Choose $r$ so that
+\[
+  H \ge 4(s+1)\max\!\bigl(1,\, b_{2^{a+j+1}}\bigr)
+  \qquad\text{for every } 0 \le j < T.
+\]
+This is possible because, for fixed $a$ and $s$,
+$\sqrt{\log(2^{a+j+1})} \le (a + s + 2)r$ throughout the stage; the assumption
+$b_N = o(\sqrt{\log N})$ controls the tail, and increasing $r$ absorbs the finitely many
+initial values.
+
+Let $A_0 = 1$. In trial $t = a + j$ ($0 \le j < T$), put
+\[
+  n_k \coloneqq A_t\, d^{\,k - 2^t}
+  \qquad\text{for } 2^t \le k < 2^{t+1},
+\]
+and set $A_{t+1} = A_t d^W$. The definition gives $n_0 = n_1 = 1$, and for every
+$k \ge 1$ we have $2 n_k \le n_{k+1}$, so $c = 3/2$ witnesses the strict eventual
+lacunarity inequality $c\, n_k < n_{k+1}$.
+
+For each stage $s$, let $E_s \subset [0,1]$ be the event that at least one of the first
+$2W$ base-$d$ digits of $\alpha$ is zero. Then
+\[
+  \mu(E_s) = 1 - \left(1 - \frac{1}{d}\right)^{2W} \le \frac{2W}{d},
+  \qquad\text{so}\qquad
+  H^2 \mu(E_s) \le \frac{r^2}{4^s}\cdot \frac{2W}{W r^2} = 2\left(\frac{1}{4}\right)^s.
+\]
+Set $F(\alpha) \coloneqq \bigl(\sum_{s=0}^{\infty} H_s^2 \mathbf{1}_{E_s}(\alpha)\bigr)^{1/2}$
+wherever the sum is finite, and set $F(\alpha) = 0$ on the exceptional null set. Tonelli's
+theorem gives $F \in L^2([0,1])$, and almost everywhere $F \ge H_s$ on every $E_s$. Put
+$C \coloneqq \int_0^1 F$ and $f \coloneqq F - C$, so $f \in L^2([0,1])$ with
+$\int_0^1 f = 0$ and $f \ge -C$.
+
+After dilation by $A_a d^W$, stage $s$ fails if all $TW$ consecutive base-$d$ digits are
+nonzero. Because $TW = (s+1)r^2 W = (s+1)d$, its failure probability is
+\[
+  \left(1 - \frac{1}{d}\right)^{TW}
+  \le e^{-TW/d} = e^{-(s+1)} \le e^{-s},
+\]
+which is summable over $s \ge 0$ (no cross-stage independence is needed). By the first
+Borel--Cantelli lemma, almost every $\alpha \in [0,1]$ succeeds at every sufficiently late
+stage. On a hit at digit offset $i < TW$, take $j = \lfloor i / W \rfloor < T$. For
+$k = 2^{a+j} + u$ ($0 \le u < 2^{a+j}$) in trial $j$, the same zero digit occurs at digit
+index $W + (i \bmod W) - u < 2W$ in the dilated argument $\{\alpha n_k\}$. Writing
+$L = 2^{a+j}$, all $L$ new terms $2^{a+j} \le k < 2^{a+j+1}$ satisfy $F(\{\alpha n_k\}) \ge H$
+at endpoint $N = 2L$, while all $L$ preceding terms satisfy $f \ge -C$. Thus
+\[
+  \frac{S_N(\alpha)}{N} \ge \frac{H}{2} - C.
+\]
+Given any $m, K$, a sufficiently late successful stage has $N \ge K$ and
+$H \ge 2\bigl(m\max(1, b_N) + C\bigr)$, yielding part~(2).
+
+For part~(3), apply the shared witness lemma \texttt{exists\_large\_partialSums} with
+$g_0(N) = \sqrt{\log\log N}$. Choosing $m = 2$ contradicts the eventual little-$o$
+estimate, proving \texttt{erdos995\_disproof}. For each $\varepsilon > 0$, eventually
+$0 < (\log\log N)^{1/2 - \varepsilon} \le \max(1, g_0(N))$, so the same witnesses $(n, f)$
+also satisfy \texttt{erdos995\_erdos\_lower\_bound} for every $\varepsilon > 0$. \qed
 
 \section{Formal verification in Lean~4}
 
 {\sloppy
-The entire proof of Theorem~\ref{thm:995} has been formalized in Lean~4
-(\texttt{leanprover/lean4:v4.35.0}, Mathlib commit \texttt{56a00585}) in the
-standalone repository \texttt{Erdos995} (\url{https://github.com/saasom/Erdos995}),
-importing \emph{only} Mathlib (9 Lean module files, including \texttt{Challenge.lean},
-\texttt{Solution.lean}, and \texttt{Audit.lean}). Every theorem in
-Table~\ref{tab:995-lean} has zero \texttt{sorry}, zero unproved hypotheses, and depends
-solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The
-definitions in \texttt{Defs.lean} and \texttt{Challenge.lean} match
-\texttt{google-deepmind/formal-conjectures}
-(\nolinkurl{FormalConjectures/ErdosProblems/995.lean}, revision \texttt{599cfdfc}) verbatim.
+The four statements in Table~\ref{tab:995-lean} are proved under their displayed hypotheses
+in \texttt{Erdos/Problem995/Final.lean} and re-exported by \texttt{Solution.lean} in the
+standalone repository \texttt{Erdos995} (\url{https://github.com/saasom/Erdos995}), using
+Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib commit \texttt{56a00585}) and importing
+\emph{only} Mathlib (9 Lean module files total, including \texttt{Challenge.lean},
+\texttt{Solution.lean}, and \texttt{Audit.lean}). Every public theorem has zero
+\texttt{sorry} in the solution closure and depends solely on \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. At upstream revision \texttt{599cfdfc}
+of \texttt{google-deepmind/formal-conjectures}
+(\nolinkurl{FormalConjectures/ErdosProblems/995.lean}), \texttt{partialSum} has the same
+defining expression; \texttt{Defs.lean} and \texttt{Challenge.lean} restate
+\texttt{IsLacunary} with explicit coercions and package the proposition of
+\texttt{Erdos995.erdos\_995} as the local definition \texttt{Erdos995Statement}.
 \par}
 
 \begin{table}[ht]
@@ -184,7 +243,7 @@ Result & Lean declaration & File \\
 Theorem~\ref{thm:995}(1) & \texttt{Erdos995.erdos995\_sharp\_upper} & \texttt{Upper.lean}, \texttt{Final.lean} \\
 Theorem~\ref{thm:995}(2) & \texttt{Erdos995.erdos995\_general\_lower} & \texttt{Lower.lean}, \texttt{Final.lean} \\
 Theorem~\ref{thm:995}(3) disproof & \texttt{Erdos995.erdos995\_disproof} & \texttt{Final.lean} \\
-Theorem~\ref{thm:995}(3) Erd\H{o}s lower bound & \texttt{Erdos995.erdos995\_erdos\_lower\_bound} & \texttt{Final.lean} \\
+Theorem~\ref{thm:995}(3) lower bound & \texttt{Erdos995.erdos995\_erdos\_lower\_bound} & \texttt{Final.lean} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -196,10 +255,15 @@ P.~Erd\H{o}s,
 \emph{On the strong law of large numbers},
 Trans.\ Amer.\ Math.\ Soc.\ \textbf{67} (1949), 51--56.
 
+\bibitem{Erdos1964}
+P.~Erd\H{o}s,
+\emph{Problems and results on diophantine approximations},
+Compositio Math.\ \textbf{16} (1964), 52--65.
+
 \bibitem{Ho2026}
 B.~S.~Ho,
 \emph{Counterexamples for lacunary dilates via dyadic spike blocks},
-preprint, \texttt{arXiv:2604.18535} (2026).
+preprint, \texttt{arXiv:2604.18535v3} (2026).
 
 \bibitem{QuasWierdl2010}
 A.~Quas and M.~Wierdl,

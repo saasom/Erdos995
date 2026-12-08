@@ -4,25 +4,27 @@ version: "v0.4"
 project:
   name: "Erdős Problem 995: Disproof of the o(N√(log log N)) lacunary dilation bound and sharp o(N√(log N)) threshold"
   description: >
-    Self-contained Lean 4 + Mathlib formalization resolving Erdős Problem #995 in the negative
-    and establishing the sharp almost-everywhere growth threshold o(N √(log N)) for fractional-part
-    dilation sums ∑_{k < N} f({α n_k}) with f ∈ L²([0, 1]). The four verified theorems establish:
-    (1) erdos995_disproof, the negation of Erdős Problem #995 as stated in
-    google-deepmind/formal-conjectures (FormalConjectures/ErdosProblems/995.lean);
+    Self-contained Lean 4 + Mathlib formalization resolving the modern formulation of Erdős
+    Problem #995 in the negative and establishing the sharp almost-everywhere growth threshold
+    o(N √(log N)) for fractional-part dilation sums ∑_{k < N} f({α n_k}) with f ∈ L²([0, 1]).
+    The four verified theorems in Erdos/Problem995/Final.lean (re-exported by Solution.lean)
+    establish:
+    (1) erdos995_disproof, the negation of Erdos995Statement (packaging the proposition of
+    Erdos995.erdos_995 in google-deepmind/formal-conjectures);
     (2) erdos995_sharp_upper, proving ∑_{k < N} f({α n_k}) = o(N √(log N)) almost everywhere on
-    [0, 1] for every sequence of positive integers n (without lacunarity) and every f ∈ L²([0, 1]);
-    (3) erdos995_general_lower, constructing for any prescribed gauge b = o(√(log N)) a lacunary
-    sequence n and mean-zero f ∈ L²([0, 1]) with limsup_{N → ∞} (∑_{k < N} f({α n_k})) /
-    (N max(1, b(N))) = +∞ almost everywhere; and
-    (4) erdos995_erdos_lower_bound, recovering the exact statement of Erdős's 1949 lower bound
-    (erdos_995.variants.erdos_lower_bound in google-deepmind/formal-conjectures): a single lacunary
-    sequence n and mean-zero f ∈ L²([0, 1]) whose partial sums satisfy
-    limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N (log log N)^{1/2 - ε}) = +∞ almost everywhere,
-    simultaneously for all ε > 0, proved here independently as an immediate corollary of
-    erdos995_general_lower rather than by formalizing Erdős's original 1949 construction.
-    The negative answer to Erdős Problem #995 was previously proved by Quas and Wierdl (2010) and
-    by Boon Suan Ho (arXiv:2604.18535, 2026); this repository provides an independent,
-    self-contained Lean 4 proof and verification.
+    [0, 1] for every sequence of positive integers n (with n k > 0 for all k, without lacunarity
+    or zero-mean hypotheses) and every real f ∈ L²([0, 1]);
+    (3) erdos995_general_lower, constructing for any prescribed real gauge b = o(√(log N)) a
+    lacunary sequence n and mean-zero f ∈ L²([0, 1]) with
+    limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N max(1, b(N))) = +∞ almost everywhere; and
+    (4) erdos995_erdos_lower_bound, giving one pair (n, f) (lacunary n, mean-zero f ∈ L²([0, 1]))
+    such that, for every ε > 0,
+    limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N (log log N)^{1/2 - ε}) = +∞ for almost every α,
+    proved in Final.lean from the witness lemma underlying erdos995_general_lower.
+    The universal upper bound and sharp lower growth scale follow from Quas and Wierdl (2010,
+    Theorems 2.3 and B(2)); the lower proof here adapts Boon Suan Ho's repeated-spike construction
+    (arXiv:2604.18535v3, Theorem 1.2 and §6) with a stage trial schedule tailored to an arbitrary
+    prescribed gauge b_N = o(√(log N)), working directly on the circle without ergodic transference.
   authors:
     - "Sigurd Høystad"
   responsible_maintainers:
@@ -36,34 +38,57 @@ sources:
       - "Máté Wierdl"
     id: "https://doi.org/10.1017/S0143385709000054"
     type: "paper"
-    location: "Ergodic Theory Dynam. Systems 30 (2010), 233-262 (arXiv:math/0409001, Theorems B and 2.3)"
+    location: "Ergodic Theory Dynam. Systems 30 (2010), 233-262 (arXiv:math/0409001, Theorems 2.3 and B(2))"
     relationship: "independently-proves"
     author_endorsement: "not-contacted"
-    note: "Earlier disproof of the o(N √(log log N)) bound and sharp growth rates for lacunary sums of L² functions."
+    note: >
+      Quas–Wierdl's Theorem 2.3, applied to dyadic averages of positive integer dilations with
+      weights t^{-1/2}, gives the universal upper endpoint by interpolation. Their Theorem B(2),
+      applied to the doubling map at times 2^k, gives a lower example along the fixed sequence
+      2^{2^k} for each prescribed positive normalization M_N = o(N √(log N)). The Lean proof here
+      establishes the universal upper bound directly by summing positive excesses and obtains the
+      prescribed-gauge lower bound directly on the circle without ergodic transference (allowing
+      both n and f to depend on b).
   - title: "Counterexamples for lacunary dilates via dyadic spike blocks"
     authors:
       - "Boon Suan Ho"
-    id: "https://arxiv.org/abs/2604.18535"
+    id: "https://arxiv.org/abs/2604.18535v3"
     type: "paper"
-    relationship: "independently-proves"
+    location: "arXiv:2604.18535v3 (2026), Theorem 1.2 (at p = 2) and §6"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
-    note: "Explicit dyadic spike-block construction disproving Erdős Problem #995 and beating N (log N)^{1/2 - ε} for every ε > 0."
+    note: >
+      Ho's Theorem 1.2 at p = 2 gives one explicit lacunary example beating N (log N)^{1/2 - ε}
+      for every positive exponent loss ε > 0. The lower proof in Erdos/Problem995/Lower.lean adapts
+      Ho's repeated-spike construction: one zero word raises every new term of a dyadic trial. For
+      a prescribed real gauge b_N = o(√(log N)), stage s chooses a scale r and runs (s + 1) r²
+      trials so that its height r / 2^s is at least 4 (s + 1) max(1, b_N) at every trial endpoint.
+      The proof works directly on the circle without ergodic transference.
   - title: "On the strong law of large numbers"
     authors:
       - "Paul Erdős"
     type: "paper"
-    location: "Trans. Amer. Math. Soc. 67 (1949), 51-56"
+    location: "Trans. Amer. Math. Soc. 67 (1949), 51-56, Theorem 1 eq. (3), p. 52 eqs. (6)-(7)"
     relationship: "independently-proves"
     author_endorsement: "n/a"
-    note: "Erdős (1949) proved that there exist a lacunary sequence and mean-zero f ∈ L²([0,1]) with limsup S_N(α)/(N (log log N)^{1/2 - ε}) = +∞ a.e. for every ε > 0. Here erdos995_erdos_lower_bound recovers that exact statement (matching erdos_995.variants.erdos_lower_bound in formal-conjectures) via an independent proof, obtained as an immediate corollary of the strictly stronger dyadic-spike theorem erdos995_general_lower (which beats every gauge b_N = o(√(log N)))."
+    note: >
+      Erdős proved limsup S_N / N = +∞ almost everywhere in Theorem 1, equation (3), of his 1949
+      paper. On p. 52 he announced the quantitative double-log strengthening in equation (6) as a
+      modification of that construction and stated the upper estimate in equation (7). In his 1964
+      account (p. 58, eq. (15)) he explicitly stated that one example works for every ε > 0. The
+      Lean theorem erdos995_erdos_lower_bound recovers that quantitative lower bound from the
+      prescribed-gauge witness lemma underlying erdos995_general_lower.
   - title: "Problems and results on diophantine approximations"
     authors:
       - "Paul Erdős"
     type: "paper"
-    location: "Compositio Math. 16 (1964), 52-65"
+    location: "Compositio Math. 16 (1964), 52-65, p. 58 eqs. (15)-(16)"
     relationship: "background"
     author_endorsement: "n/a"
-    note: "Original source posing the lacunary dilation sum problem (Problem #995)."
+    note: >
+      Source posing the lacunary dilation growth problem (Problem #995); p. 58, equation (15),
+      explicitly states that a single example achieves the double-log lower bound for every
+      ε > 0, and equation (16) states the upper estimate.
   - title: "Erdős Problem #995"
     id: "https://www.erdosproblems.com/995"
     type: "web discussion"
@@ -79,7 +104,10 @@ sources:
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/995.lean"
     relationship: "other"
-    note: "The definitions IsLacunary, partialSum, and Erdos995Statement in Challenge.lean and Erdos/Problem995/Defs.lean match FormalConjectures/ErdosProblems/995.lean and FormalConjecturesForMathlib/NumberTheory/Lacunary.lean verbatim at commit 599cfdfc8758de33186b134b3da34563305b7e9c."
+    note: >
+      At upstream revision 599cfdfc8758de33186b134b3da34563305b7e9c, partialSum has the same
+      defining expression. We restate IsLacunary with explicit coercions and package the
+      proposition of Erdos995.erdos_995 as the local definition Erdos995Statement.
 
 classification:
   arxiv:
@@ -93,14 +121,15 @@ classification:
 
 status:
   scope: >
-    All four main theorems in Challenge.lean are proved unconditionally in Solution.lean
-    (via Erdos/Problem995/{Defs,Upper,Lower,Final}.lean) using only Lean core and canonical
-    Mathlib, with zero sorry, zero native_decide, and only the standard axioms
-    propext, Classical.choice, and Quot.sound. The universal upper bound (erdos995_sharp_upper)
-    requires only positivity of n_k (no lacunarity or zero-mean assumption). The lower bounds
-    (erdos995_general_lower and erdos995_erdos_lower_bound) construct explicit Hadamard-lacunary
-    integer sequences with ratio at least 2 (witnessed with c = 3/2) and mean-zero L²([0, 1])
-    functions.
+    All four main theorems in Challenge.lean are proved unconditionally under their displayed
+    hypotheses in Erdos/Problem995/Final.lean and re-exported by Solution.lean (via
+    Erdos/Problem995/{Defs,Upper,Lower,Final}.lean) using only Lean core and canonical Mathlib,
+    with zero sorry, zero native_decide, and only the standard axioms propext, Classical.choice,
+    and Quot.sound. The universal upper bound (erdos995_sharp_upper) assumes only n k > 0 for
+    every k (no lacunarity or zero-mean assumption). The lower bounds (erdos995_general_lower and
+    erdos995_erdos_lower_bound) construct explicit Hadamard-lacunary integer sequences with
+    n_0 = n_1 = 1 and 2 n_k ≤ n_{k+1} for k ≥ 1 (witnessed with c = 3/2) and mean-zero real
+    L²([0, 1]) functions.
 
 automation:
   methods:
@@ -114,8 +143,9 @@ automation:
     and Solution.lean, and axiom hygiene.
 
 review:
-  status: "unchecked"
+  status: "agent-reviewed"
   notes: >
-    No independent human peer review has been completed yet. Statement definitions were checked
-    line-by-line against google-deepmind/formal-conjectures, and proofs were mechanically verified
-    via Lean 4.35.0, Comparator, and Palomar's reusable submission preflight workflow.
+    The previous Palomar editorial review (r8a2jiat7ate) reported zero blocking and three
+    non-blocking findings. An agent (gpt-6.2-astra) subsequently audited this checkout against
+    Palomar policy and the Lean sources, and all findings from both reviews were addressed. No
+    independent human peer review is recorded.

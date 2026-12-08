@@ -1,8 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it using the metadata below."
 title: "Erdős Problem #995: A Lean 4 disproof and sharp universal L² growth scale for lacunary dilates"
-version: 1.0.0
-date-released: 2026-12-08
+version: 1.0.1
 type: software
 license: Apache-2.0
 authors:
@@ -11,15 +10,14 @@ authors:
 repository-code: "https://github.com/saasom/Erdos995"
 url: "https://github.com/saasom/Erdos995"
 abstract: >-
-  A self-contained, Mathlib-only Lean 4 formalization resolving Erdős Problem #995
-  (matching the exact statement in google-deepmind/formal-conjectures). We prove
-  that the conjectured universal bound S_N(α) = o(N √(log log N)) a.e. for lacunary
-  sequences (n_k) and mean-zero f ∈ L²([0,1]) is false, establish the sharp universal
-  upper bound S_N(α) = o(N √(log N)) a.e. for every positive integer sequence, prove
-  that every prescribed smaller gauge b_N = o(√(log N)) is exceeded with almost-everywhere
-  infinite limsup by a lacunary sequence and mean-zero f ∈ L²([0,1]), and verify
-  Erdős's historical double-log lower bound. All four public theorems depend on
-  exactly propext, Classical.choice, and Quot.sound.
+  A self-contained, Mathlib-only Lean 4 formalization resolving the modern formulation
+  of Erdős Problem #995. We disprove the universal o(N √(log log N)) conjecture.
+  For every positive integer sequence and every real f ∈ L²([0, 1]), S_N = o(N √(log N))
+  almost everywhere. For each real b_N = o(√(log N)), a lacunary sequence and a mean-zero
+  L² function give limsup S_N / (N max(1, b_N)) = +∞ almost everywhere (adapting Ho's
+  repeated-spike construction directly on the circle without ergodic transference), and
+  one pair (n, f) recovers the quantitative double-log lower bound for every ε > 0. All
+  four public theorems depend on exactly propext, Classical.choice, and Quot.sound.
 keywords:
   - "Lean 4"
   - "formal proof"

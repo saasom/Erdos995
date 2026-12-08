@@ -6,6 +6,8 @@ $$
 $$
 For every prescribed positive $b_N=o(\sqrt{\log N})$ there is a mean-zero $f\in L^2$ with $\limsup A_N/b_N=+\infty$ a.e. One may even fix $n_k=2^{2^k}$ before choosing $b_N$. The exceptional null set in the upper bound can depend on the sequence and the function. The lower-bound function can depend on the proposed rate. This quantifier matters because each individual pair satisfies the endpoint little-o. [Quas–Wierdl, Theorems B and 2.3](https://arxiv.org/pdf/math/0409001)
 
+*Scope note relative to the Lean 4 formalization:* The fixed sequence and unit-norm normalization follow from the cited literature and rescaling. The Lean endpoints concern real-valued functions; the formal lower theorem constructs a pair $(n, f)$ for each prescribed real gauge. The indicator-tail argument and centered-count construction below are alternate proofs. `Upper.lean` sums positive excesses, and `Lower.lean` centers the square root of a sum of squared spikes.
+
 ## The record and the literature
 
 - The site's open-problem list includes #995. The live thread showed eight comments, zero entries under proof claims and zero proof expositions. Ho announced a counterexample in the comments on April 21, gave the stronger single-log lower bound there, and linked v2 on April 22. The July reply discusses the site's proof-claim feature. The database status and these mathematical results can be checked separately. [Open list](https://www.erdosproblems.com/tags/discrepancy/open) · [Thread](https://www.erdosproblems.com/forum/thread/995) · [Quantitative claim](https://www.erdosproblems.com/forum/thread/995#post-5672)
@@ -18,10 +20,10 @@ For any $b_N\to\infty$, replacing $f$ by $f-\int f$ shifts $A_N/b_N$ by $o(1)$. 
 
 ## Proof track — the endpoint that survives truncation
 
-Let $X_k=|f(n_k x)|$, $X=|f(x)|$. Positive integer dilation preserves Lebesgue measure, so all these variables have the same distribution. Fix $\eta>0$ and set $u_t=\eta\sqrt t$. If the average of the first $2^t$ variables exceeds $2u_t$, its part above $u_t$ has average exceeding $u_t$. Markov and Tonelli give
+Let $X_k=|f(\{n_k x\})|$, $X=|f(x)|$. Positive integer dilation preserves Lebesgue measure, so all these variables have the same distribution. Fix $\eta>0$ and set $u_t=\eta\sqrt t$. If the average of the first $2^t$ variables exceeds $2u_t$, its part above $u_t$ has average exceeding $u_t$. Markov and Tonelli give
 $$
- \sum_{t\ge1}\Pr\left(2^{-t}\sum_{k\le2^t}X_k>2u_t\right)
- \le \int X\sum_{t<(X/\eta)^2}\frac1{\eta\sqrt t}
+ \sum_{t\ge1}\Pr\left(2^{-t}\sum_{0\le k<2^t}X_k>2u_t\right)
+ \le \int X\sum_{1\le t<(X/\eta)^2}\frac1{\eta\sqrt t}
  \le 2\eta^{-2}\int X^2.
 $$
 Borel–Cantelli for a countable sequence $\eta\downarrow0$ gives the dyadic little-o. Between $2^{t-1}$ and $2^t$, the average of absolute values is at most twice the right-endpoint average. This proves the full-sequence bound, including for complex $f$. Plain second-moment Markov would give the divergent harmonic series at this endpoint. Truncating before summing is precisely what recovers it. At the proposed smaller scale, $u_t=\eta\sqrt{\log t}$, the count of relevant indices can grow exponentially in $X^2$. An $L^2$ budget cannot pay for that estimate.
@@ -33,13 +35,13 @@ $$
  \langle f(n_i\cdot),f(n_j\cdot)\rangle
  =\sum_{s\ne0}\widehat f(s n_j/g)\,\overline{\widehat f(s n_i/g)} .
 $$
-For a unit-norm example use $f_R=R^{-1/2}\sum_{a=1}^{R} e^{2\pi i2^a x}$. With $n_k=2^k$ the covariance at lag $h$ is $(1-h/R)_+$. A real normalized cosine sum gives the same formula. For $R\ge2N$, $\|S_N\|_2^2\ge N^2/2$. Thus there cannot be a uniform $O_q(N)$ variance estimate by lacunarity alone. Fixed frequency cutoffs do separate after enough gaps. The cutoff needed to make the $L^2$ tail small can grow arbitrarily fast. Menshov–Rademacher needs orthogonality, and Carleson–Hunt controls partial sums in Fourier-frequency order. Distinct input frequencies can produce the same output frequency at many dilate indices. The reflection argument in the repository's WalkLIL uses independent symmetric increments after a first crossing. Repeated binary digits violate that hypothesis. Its use of geometric endpoints and Borel–Cantelli does carry over in the truncation proof. [WalkLIL](../../Erdos/Problem524/WalkLIL.lean)
+For a unit-norm example use $f_R=R^{-1/2}\sum_{a=1}^{R} e^{2\pi i2^a x}$. With $n_k=2^k$ the covariance at lag $h$ is $(1-h/R)_+$. A real normalized cosine sum gives the same formula. For $R\ge2N$, $\|S_N\|_2^2\ge N^2/2$. Thus there cannot be a uniform $O_q(N)$ variance estimate by lacunarity alone. Fixed frequency cutoffs do separate after enough gaps. The cutoff needed to make the $L^2$ tail small can grow arbitrarily fast. Menshov–Rademacher needs orthogonality, and Carleson–Hunt controls partial sums in Fourier-frequency order. Distinct input frequencies can produce the same output frequency at many dilate indices. Reflection after a first crossing uses independent symmetric increments. Shared binary digits can violate that hypothesis. The truncation argument still uses geometric endpoints.
 
 ## Counterexample track — two obstructions and a construction
 
 ### Erdős's linear Rademacher blocks really do stop at the proposed endpoint
 
-In (8) the active part of $f$ is a sum of Rademacher signs on $u_j<m\le v_j$, each with coefficient $1/\sqrt{A_j(v_j-u_j)}$. The disjoint windows cost precisely $\sum_j1/A_j=1$. Erdős takes runs of powers of two, with exponent starts $(2t-1)v_j$ and doubling run lengths $\ell_t$. When $\ell_t\ll v_j-u_j$, most of the shifted sign window is common to the entire run. Separate trials see fresh digits. The maximum of $T$ subgaussian trials of variance proxy $1/A_j$ has scale at most $O(\sqrt{\log(2T)/A_j})$, by a union bound. The run lengths already cost exponentially many terms in $T$, so the gain is on the double-log scale. [Erdős, (8)–(16)](https://users.renyi.hu/~p_erdos/1949-09.pdf#page=2)
+In (8) the active part of $f$ is a sum of Rademacher signs on $u_j<m\le v_j$, each with coefficient $1/\sqrt{A_j(v_j-u_j)}$. The disjoint windows cost precisely $\sum_j1/A_j=1$. Erdős takes runs of powers of two, with exponent starts $(2t-1)v_j$ and doubling run lengths $\ell_t$. When $\ell_t\ll v_j-u_j$, most of the shifted sign window is common to the entire run. Separate trials see fresh digits. The expected maximum of the $T$ subgaussian trials is $O(\sqrt{\log(2T)/A_j})$ by a union bound and tail integration. The run lengths already cost exponentially many terms in $T$, so the gain is on the double-log scale. [Erdős, (8)–(16)](https://users.renyi.hu/~p_erdos/1949-09.pdf#page=2)
 
 **Obstruction for every schedule.** For *every* linear sign series $f=\sum a_i r_i$ with real $\sum a_i^2<\infty$, and *any* sequence of measure-preserving maps, $S_N=o(N\sqrt{\log\log N})$ a.e. To see this, remove a bounded finite head. The tail $g$ has coefficient norm $\sigma$, and $\int e^{s|g|}\le2e^{s^2\sigma^2/2}$ by the product of coshes and passage to the limit. Jensen gives the same bound for the exponential of $s$ times the average of the first $2^t$ absolute tail values. Optimizing $s>0$ gives probability at most $2t^{-c^2/(2\sigma^2)}$ to exceed $c\sqrt{\log t}$. For each rational $c>0$ choose the head so $\sigma<c/\sqrt2$. The probabilities are summable. Interpolation with positive sums, then $c\downarrow0$, proves the assertion. This isolates a structural reason for the loss in the printed construction, regardless of how aggressively one reschedules its blocks.
 
@@ -47,7 +49,7 @@ In (8) the active part of $f$ is a sum of Rademacher signs on $u_j<m\le v_j$, ea
 
 For the suggested $F=\sum c_i1_{[0,\delta_i)}$ with $c_i\ge0$, the exact squared norm is $\sum_{i,j}c_ic_j\min(\delta_i,\delta_j)$, by monotone convergence. The diagonal budget misses the overlap. For $c_i=1,\ \delta_i=i^{-2}$ the diagonal converges while the full norm squared diverges like the harmonic series. After centering, replace the minimum by $\min(\delta_i,\delta_j)-\delta_i\delta_j$ for finite sums.
 
-In fact every nonnegative nonincreasing $F\in L^2[0,1]$ obeys the strong law along every Hadamard lacunary integer sequence. Here is a direct check. For a given $N$ put $G=\min(F,N)$. The chance of any truncation in the first $N$ terms is at most $N\Pr(F>N)\le\|F\|_2^2/N$. Conditional on $n_j x\bmod1$, the values of $n_i x\bmod1$ for $i<j$ are equidistributed on a translated grid of size $n_j/\gcd(n_i,n_j)$. For a monotone function the grid mean differs from the integral by at most its range divided by the grid size, by upper and lower rectangular sums. Thus the absolute covariance of the two $G$ values is at most
+In fact every nonnegative nonincreasing $F\in L^2[0,1]$ obeys the strong law along every Hadamard lacunary integer sequence. Here is a direct check. Discard the finite prefix before the gap inequality holds and choose $q>1$ with $n_{k+1}\ge qn_k$ on the remaining positive tail. For a given $N$ put $G=\min(F,N)$. The chance of any truncation in the first $N$ terms is at most $N\Pr(F>N)\le\|F\|_2^2/N$. Conditional on $n_j x\bmod1$, the values of $n_i x\bmod1$ for $i<j$ are equidistributed on a translated grid of size $n_j/\gcd(n_i,n_j)$. For a monotone function the grid mean differs from the integral by at most its range divided by the grid size, by upper and lower rectangular sums. Thus the absolute covariance of the two $G$ values is at most
 $$
  \min\{\|F\|_2^2,\ N\|F\|_1 q^{-(j-i)}\}.
 $$
@@ -99,4 +101,4 @@ Each sample uses a single shared binary expansion, generated only at the require
 
 At $N=93$ the sparse function has a smaller population RMS and larger observed positive excursions. These are sample maxima at the indicated endpoints. Every finite truncation is bounded. The almost-everywhere limsup follows from the infinite schedule, the summable failure probabilities and the deterministic lower bound on all other contributions.
 
-As an independent check of the implementation, direct term-by-term evaluation on exhaustive small binary sample spaces agreed with the multiplicity formula at every trial. The resulting population RMS agreed with the CSV in both models (8,192 equally likely inputs for signs and 4,096 for mixed-depth spikes).
+The two seeded commands above reproduce the four displayed rows. The population RMS is computed separately from the same-slot covariance formula.
