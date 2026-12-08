@@ -1,0 +1,30 @@
+'Erdos995.erdos995_disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos995.erdos995_sharp_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos995.erdos995_general_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos995.erdos995_erdos_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdos995.erdos995_disproof : ¬Erdos995.Erdos995Statement
+Erdos995.erdos995_sharp_upper : ∀ (n : ℕ → ℕ),
+  (∀ (k : ℕ), 0 < n k) →
+    ∀ (f : ℝ → ℝ),
+      MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Icc 0 1)) →
+        ∀ᵐ (α : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 1),
+          Erdos995.partialSum n f α =o[Filter.atTop] fun N => ↑N * √(Real.log ↑N)
+Erdos995.erdos995_general_lower : ∀ (b : ℕ → ℝ),
+  (b =o[Filter.atTop] fun N => √(Real.log ↑N)) →
+    ∃ n,
+      IsLacunary n ∧
+        ∃ f,
+          MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Icc 0 1)) ∧
+            ∫ (x : ℝ) in 0..1, f x = 0 ∧
+              ∀ᵐ (α : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 1),
+                Filter.limsup (fun N => ↑(Erdos995.partialSum n f α N / (↑N * max 1 (b N)))) Filter.atTop = ⊤
+Erdos995.erdos995_erdos_lower_bound : ∃ n,
+  IsLacunary n ∧
+    ∃ f,
+      MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Icc 0 1)) ∧
+        ∫ (x : ℝ) in 0..1, f x = 0 ∧
+          ∀ ε > 0,
+            ∀ᵐ (α : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 1),
+              Filter.limsup (fun N => ↑(Erdos995.partialSum n f α N / (↑N * Real.log (Real.log ↑N) ^ (1 / 2 - ε))))
+                  Filter.atTop =
+                ⊤
