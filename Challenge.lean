@@ -36,10 +36,13 @@ The answer is **no**, and the exact threshold is `o(N √(log N))`:
 3. `Erdos995.erdos995_general_lower`: For *every* gauge `b = o(√(log N))`, there exist a
    lacunary sequence `n` and a mean-zero `f ∈ L²([0, 1])` such that
    `limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N max(1, b(N))) = +∞` a.e.
-4. `Erdos995.erdos995_erdos_lower_bound`: A single lacunary sequence `n` and mean-zero
+4. `Erdos995.erdos995_erdos_lower_bound`: Independently recovers the exact statement of
+   Erdős's 1949 lower bound (`erdos_995.variants.erdos_lower_bound` in
+   `google-deepmind/formal-conjectures`): a single lacunary sequence `n` and mean-zero
    `f ∈ L²([0, 1])` simultaneously satisfy
    `limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N (log log N)^{1/2 - ε}) = +∞` a.e. for
-   every `ε > 0`.
+   every `ε > 0`, proved in `Solution.lean` as an immediate corollary of
+   `erdos995_general_lower` rather than by formalizing Erdős's original 1949 construction.
 
 The negative answer to Erdős Problem #995 was previously established by Quas and Wierdl (2010)
 and by Boon Suan Ho (arXiv:2604.18535, 2026). This repository provides a self-contained,
@@ -92,9 +95,11 @@ theorem erdos995_general_lower (b : ℕ → ℝ)
       ∀ᵐ α ∂(volume.restrict (Icc (0 : ℝ) 1)), atTop.limsup (fun N => (((partialSum n f α N) /
         ((N : ℝ) * max 1 (b N)) : ℝ) : EReal)) = ⊤ := by sorry
 
-/-- Resolution of Erdős's lower-bound variant: a single lacunary sequence `n` and mean-zero
+/-- Independent recovery of Erdős's 1949 lower bound (`erdos_995.variants.erdos_lower_bound`
+in `google-deepmind/formal-conjectures`): a single lacunary sequence `n` and mean-zero
 `f ∈ L²([0, 1])` yield `limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N (log log N)^{1/2 - ε}) = +∞`
-almost everywhere on `[0, 1]` simultaneously for every `ε > 0`. -/
+almost everywhere on `[0, 1]` simultaneously for every `ε > 0` (proved in `Solution.lean` as an
+immediate corollary of `erdos995_general_lower` rather than from Erdős's 1949 construction). -/
 theorem erdos995_erdos_lower_bound :
     ∃ (n : ℕ → ℕ), IsLacunary n ∧ ∃ (f : ℝ → ℝ),
       MemLp f 2 (volume.restrict (Icc (0 : ℝ) 1)) ∧ (∫ x in (0 : ℝ)..1, f x) = 0 ∧

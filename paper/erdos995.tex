@@ -78,9 +78,10 @@ sufficiently large $k$.
         \]
   \item \emph{(Disproof of Erd\H{o}s \#995)} Taking $b_N = \sqrt{\log\log N}$, the
         universal statement $S_N(\alpha) = o\bigl(N\sqrt{\log\log N}\bigr)$ a.e.\ is
-        false, and the same witness simultaneously satisfies Erd\H{o}s's 1949 lower bound
+        false, and the same witness independently recovers the exact statement of
+        Erd\H{o}s's 1949 lower bound~\cite{Erdos1949}:
         $\limsup_{N\to\infty} S_N(\alpha)/\bigl(N(\log\log N)^{1/2-\varepsilon}\bigr)
-        = +\infty$ a.e.\ for every $\varepsilon > 0$.
+        = +\infty$ a.e.\ simultaneously for every $\varepsilon > 0$.
 \end{enumerate}
 \end{theorem}
 
@@ -158,14 +159,18 @@ immediately yielding part~(3). \qed
 
 \section{Formal verification in Lean~4}
 
+{\sloppy
 The entire proof of Theorem~\ref{thm:995} has been formalized in Lean~4
-(\texttt{leanprover/lean4:v4.30.0-rc2}, Mathlib commit \texttt{5450b53e}) in the
+(\texttt{leanprover/lean4:v4.35.0}, Mathlib commit \texttt{56a00585}) in the
 standalone repository \texttt{Erdos995} (\url{https://github.com/saasom/Erdos995}),
-importing \emph{only} Mathlib (7 Lean files, under 800 lines total). Every theorem in
+importing \emph{only} Mathlib (9 Lean module files, including \texttt{Challenge.lean},
+\texttt{Solution.lean}, and \texttt{Audit.lean}). Every theorem in
 Table~\ref{tab:995-lean} has zero \texttt{sorry}, zero unproved hypotheses, and depends
 solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The
-definitions in \texttt{Defs.lean} match \texttt{google-deepmind/formal-conjectures}
-(\texttt{FormalConjectures/ErdosProblems/995.lean}, revision \texttt{599cfdfc}) verbatim.
+definitions in \texttt{Defs.lean} and \texttt{Challenge.lean} match
+\texttt{google-deepmind/formal-conjectures}
+(\nolinkurl{FormalConjectures/ErdosProblems/995.lean}, revision \texttt{599cfdfc}) verbatim.
+\par}
 
 \begin{table}[ht]
 \centering

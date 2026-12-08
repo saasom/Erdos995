@@ -32,8 +32,14 @@ $N\sqrt{\log\log N}$:
    $(n_k)$ and a mean-zero $f \in L^2([0,1])$ with
    $\limsup_{N\to\infty} S_N(\alpha)/(N \max(1, b_N)) = +\infty$ for Lebesgue-almost
    every $\alpha \in [0,1]$.
-4. **Erdős's 1949 lower bound (`Erdos995.erdos995_erdos_lower_bound`):** formally
-   verifies `erdos_995.variants.erdos_lower_bound` from `formal-conjectures`.
+4. **Independent recovery of Erdős's 1949 lower bound (`Erdos995.erdos995_erdos_lower_bound`):**
+   recovers the exact statement of Erdős's 1949 lower bound
+   (`erdos_995.variants.erdos_lower_bound` in `formal-conjectures`) — a single lacunary
+   sequence and mean-zero $f \in L^2([0,1])$ with
+   $\limsup_{N\to\infty} S_N(\alpha)/(N(\log\log N)^{1/2-\varepsilon}) = +\infty$ a.e. for
+   every $\varepsilon > 0$ — via an independent proof obtained as an immediate corollary of
+   the strictly stronger theorem `erdos995_general_lower` (applied to
+   $b_N = \sqrt{\log\log N}$), rather than by formalizing Erdős's original 1949 proof.
 
 *(Literature attribution: the sharp $N\sqrt{\log N}$ scale for $n_k = 2^{2^k}$
 follows from Theorems B and 2.3 of Quas–Wierdl, *Ergodic Theory Dynam. Systems*

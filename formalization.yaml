@@ -14,9 +14,12 @@ project:
     (3) erdos995_general_lower, constructing for any prescribed gauge b = o(√(log N)) a lacunary
     sequence n and mean-zero f ∈ L²([0, 1]) with limsup_{N → ∞} (∑_{k < N} f({α n_k})) /
     (N max(1, b(N))) = +∞ almost everywhere; and
-    (4) erdos995_erdos_lower_bound, giving a single lacunary sequence n and mean-zero
-    f ∈ L²([0, 1]) whose partial sums exceed every multiple of N (log log N)^{1/2 - ε} infinitely
-    often almost everywhere, simultaneously for all ε > 0.
+    (4) erdos995_erdos_lower_bound, recovering the exact statement of Erdős's 1949 lower bound
+    (erdos_995.variants.erdos_lower_bound in google-deepmind/formal-conjectures): a single lacunary
+    sequence n and mean-zero f ∈ L²([0, 1]) whose partial sums satisfy
+    limsup_{N → ∞} (∑_{k < N} f({α n_k})) / (N (log log N)^{1/2 - ε}) = +∞ almost everywhere,
+    simultaneously for all ε > 0, proved here independently as an immediate corollary of
+    erdos995_general_lower rather than by formalizing Erdős's original 1949 construction.
     The negative answer to Erdős Problem #995 was previously proved by Quas and Wierdl (2010) and
     by Boon Suan Ho (arXiv:2604.18535, 2026); this repository provides an independent,
     self-contained Lean 4 proof and verification.
@@ -31,7 +34,7 @@ sources:
     authors:
       - "Anthony Quas"
       - "Máté Wierdl"
-    id: "https://doi.org/10.1017/S0143385709000108"
+    id: "https://doi.org/10.1017/S0143385709000054"
     type: "paper"
     location: "Ergodic Theory Dynam. Systems 30 (2010), 233-262 (arXiv:math/0409001, Theorems B and 2.3)"
     relationship: "independently-proves"
@@ -44,15 +47,15 @@ sources:
     type: "paper"
     relationship: "independently-proves"
     author_endorsement: "not-contacted"
-    note: "Independent dyadic spike-block construction disproving Erdős Problem #995 and establishing the sharp o(N √(log N)) threshold."
+    note: "Explicit dyadic spike-block construction disproving Erdős Problem #995 and beating N (log N)^{1/2 - ε} for every ε > 0."
   - title: "On the strong law of large numbers"
     authors:
       - "Paul Erdős"
     type: "paper"
     location: "Trans. Amer. Math. Soc. 67 (1949), 51-56"
-    relationship: "background"
+    relationship: "independently-proves"
     author_endorsement: "n/a"
-    note: "Early lacunary L² lower bound (Erdős 1949) cited in Problem #995."
+    note: "Erdős (1949) proved that there exist a lacunary sequence and mean-zero f ∈ L²([0,1]) with limsup S_N(α)/(N (log log N)^{1/2 - ε}) = +∞ a.e. for every ε > 0. Here erdos995_erdos_lower_bound recovers that exact statement (matching erdos_995.variants.erdos_lower_bound in formal-conjectures) via an independent proof, obtained as an immediate corollary of the strictly stronger dyadic-spike theorem erdos995_general_lower (which beats every gauge b_N = o(√(log N)))."
   - title: "Problems and results on diophantine approximations"
     authors:
       - "Paul Erdős"
