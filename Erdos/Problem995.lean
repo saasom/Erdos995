@@ -1,1 +1,3 @@
-import Erdos.Problem995.Final
+module
+
+public import Erdos.Problem995.Final

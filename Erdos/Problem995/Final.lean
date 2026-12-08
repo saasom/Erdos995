@@ -1,4 +1,14 @@
-import Erdos.Problem995.Lower
+module
+
+public import Erdos.Problem995.Lower
+public import Mathlib.Order.LiminfLimsup
+public import Mathlib.Data.EReal.Basic
+
+/-!
+# Erdős Problem 995 — Main Public Theorems
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Asymptotics Set
 open scoped Topology
@@ -51,7 +61,7 @@ theorem erdos995_general_lower (b : ℕ → ℝ)
 theorem erdos995_disproof : ¬ Erdos995Statement := by
   intro H
   obtain ⟨n, hn, f, hf, hmean, h⟩ := exists_large_partialSums g₀ gauge_small
-  haveI : NeZero (volume (Icc (0 : ℝ) 1)) := ⟨by simp⟩
+  have : NeZero (volume (Icc (0 : ℝ) 1)) := ⟨by simp⟩
   obtain ⟨α, hα, hu⟩ := (h.and (H n hn f hf hmean)).exists
   obtain ⟨K, hK⟩ := eventually_atTop.1 (hu.def zero_lt_one)
   obtain ⟨N, hN, hpos, hlarge⟩ := hα 2 K

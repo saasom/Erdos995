@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 995: Disproof of the o(N√(log log N)) lacunary dilation bound and sharp o(N√(log N)) threshold"
+  description: >
+    Self-contained Lean 4 + Mathlib formalization resolving Erdős Problem #995 in the negative
+    and establishing the sharp almost-everywhere growth threshold o(N √(log N)) for fractional-part
+    dilation sums ∑_{k < N} f({α n_k}) with f ∈ L²([0, 1]). The four verified theorems establish:
+    (1) erdos995_disproof, the negation of Erdős Problem #995 as stated in
+    google-deepmind/formal-conjectures (FormalConjectures/ErdosProblems/995.lean);
+    (2) erdos995_sharp_upper, proving ∑_{k < N} f({α n_k}) = o(N √(log N)) almost everywhere on
+    [0, 1] for every sequence of positive integers n (without lacunarity) and every f ∈ L²([0, 1]);
+    (3) erdos995_general_lower, constructing for any prescribed gauge b = o(√(log N)) a lacunary
+    sequence n and mean-zero f ∈ L²([0, 1]) with limsup_{N → ∞} (∑_{k < N} f({α n_k})) /
+    (N max(1, b(N))) = +∞ almost everywhere; and
+    (4) erdos995_erdos_lower_bound, giving a single lacunary sequence n and mean-zero
+    f ∈ L²([0, 1]) whose partial sums exceed every multiple of N (log log N)^{1/2 - ε} infinitely
+    often almost everywhere, simultaneously for all ε > 0.
+    The negative answer to Erdős Problem #995 was previously proved by Quas and Wierdl (2010) and
+    by Boon Suan Ho (arXiv:2604.18535, 2026); this repository provides an independent,
+    self-contained Lean 4 proof and verification.
+  authors:
+    - "Sigurd Høystad"
+  responsible_maintainers:
+    - "Sigurd Høystad"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rates of divergence of non-conventional ergodic averages"
+    authors:
+      - "Anthony Quas"
+      - "Máté Wierdl"
+    id: "https://doi.org/10.1017/S0143385709000108"
+    type: "paper"
+    location: "Ergodic Theory Dynam. Systems 30 (2010), 233-262 (arXiv:math/0409001, Theorems B and 2.3)"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Earlier disproof of the o(N √(log log N)) bound and sharp growth rates for lacunary sums of L² functions."
+  - title: "Counterexamples for lacunary dilates via dyadic spike blocks"
+    authors:
+      - "Boon Suan Ho"
+    id: "https://arxiv.org/abs/2604.18535"
+    type: "paper"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Independent dyadic spike-block construction disproving Erdős Problem #995 and establishing the sharp o(N √(log N)) threshold."
+  - title: "On the strong law of large numbers"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Trans. Amer. Math. Soc. 67 (1949), 51-56"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: "Early lacunary L² lower bound (Erdős 1949) cited in Problem #995."
+  - title: "Problems and results on diophantine approximations"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Compositio Math. 16 (1964), 52-65"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: "Original source posing the lacunary dilation sum problem (Problem #995)."
+  - title: "Erdős Problem #995"
+    id: "https://www.erdosproblems.com/995"
+    type: "web discussion"
+    relationship: "background"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "editor"
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    author_endorsement: "not-contacted"
+    note: "Problem statement entry in the Erdős Problems database."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/995.lean"
+    relationship: "other"
+    note: "The definitions IsLacunary, partialSum, and Erdos995Statement in Challenge.lean and Erdos/Problem995/Defs.lean match FormalConjectures/ErdosProblems/995.lean and FormalConjecturesForMathlib/NumberTheory/Lacunary.lean verbatim at commit 599cfdfc8758de33186b134b3da34563305b7e9c."
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CA"
+    - "math.DS"
+  msc2020:
+    - "11K06"
+    - "11K38"
+    - "42A55"
+
+status:
+  scope: >
+    All four main theorems in Challenge.lean are proved unconditionally in Solution.lean
+    (via Erdos/Problem995/{Defs,Upper,Lower,Final}.lean) using only Lean core and canonical
+    Mathlib, with zero sorry, zero native_decide, and only the standard axioms
+    propext, Classical.choice, and Quot.sound. The universal upper bound (erdos995_sharp_upper)
+    requires only positivity of n_k (no lacunarity or zero-mean assumption). The lower bounds
+    (erdos995_general_lower and erdos995_erdos_lower_bound) construct explicit Hadamard-lacunary
+    integer sequences with ratio at least 2 (witnessed with c = 3/2) and mean-zero L²([0, 1])
+    functions.
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Human-directed AI coding agent workflow"
+      tool_setup: "Lean 4.35.0 + Mathlib, lake build, Audit.lean axiom audit, and Palomar preflight workflow"
+  notes: >
+    The proof design, Lean 4 formalization, and verification packaging were carried out in a
+    human-directed AI-assisted session (Sigurd Høystad directing AI coding agents). Mechanical
+    verification checks full compilation, statement alignment via Comparator between Challenge.lean
+    and Solution.lean, and axiom hygiene.
+
+review:
+  status: "unchecked"
+  notes: >
+    No independent human peer review has been completed yet. Statement definitions were checked
+    line-by-line against google-deepmind/formal-conjectures, and proofs were mechanically verified
+    via Lean 4.35.0, Comparator, and Palomar's reusable submission preflight workflow.

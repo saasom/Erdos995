@@ -1,4 +1,6 @@
-import Erdos.Problem995.Final
+module
+
+public import Erdos.Problem995.Final
 
 #print axioms Erdos995.erdos995_disproof
 #print axioms Erdos995.erdos995_sharp_upper

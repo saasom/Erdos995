@@ -1,20 +1,21 @@
 # Verification record
 
-The standalone release package was built and audited on 8 December 2026
-(completed at 10:33:14 UTC).
+The standalone release package was updated for Lean 4.35.0 module mode and
+Palomar Comparator verification on 8 December 2026.
 
 ## Standalone build
 
-`lake build` completed successfully: **3,332 jobs** (wall time ~20s). This build
-started with no `.lake/build` directory and compiled all packaged Lean sources
-from scratch against pinned Mathlib.
+`lake build` completed successfully: **3,622 jobs**. All proof modules compile
+with zero warnings and zero `sorry` (`Challenge.lean` carries deliberate
+`by sorry` placeholders for Comparator, matched by unconditional proofs in
+`Solution.lean`).
 
-- Lean: `leanprover/lean4:v4.30.0-rc2`.
-- Mathlib commit: `5450b53e5ddc75d46418fabb605edbf36bd0beb6`.
-- Local source package: **7 Lean files, 760 lines** (`Audit.lean`, `Erdos.lean`,
-  `Erdos/Problem995.lean`, and `Erdos/Problem995/{Defs,Upper,Lower,Final}.lean`),
-  importing only Mathlib.
-- All 7 entries in [source-snapshot.sha256](source-snapshot.sha256) passed
+- Lean: `leanprover/lean4:v4.35.0`.
+- Mathlib commit: `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+- Local source package: **9 Lean module files** (`Audit.lean`, `Challenge.lean`,
+  `Solution.lean`, `Erdos.lean`, `Erdos/Problem995.lean`, and
+  `Erdos/Problem995/{Defs,Upper,Lower,Final}.lean`), importing only Mathlib.
+- All 9 entries in [source-snapshot.sha256](source-snapshot.sha256) passed
   SHA-256 verification.
 
 ## Actual endpoint audit
@@ -42,4 +43,4 @@ python3 scripts/check_axioms.py axiom-audit.txt
 On macOS, use `shasum -a 256 -c verification/source-snapshot.sha256`.
 
 Final theorem source (`Erdos/Problem995/Final.lean`) SHA-256:
-`561c43fcc66156bf2d65d503936a4490dc18b1f1d0ba81125e793754588d5e42`.
+`bf20c76918432ceb7809cd5021e8456368e4d399e520eb851fe04ed4819d1a35`.

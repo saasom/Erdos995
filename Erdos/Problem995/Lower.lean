@@ -1,6 +1,11 @@
-import Erdos.Problem995.Upper
+module
+
+public import Erdos.Problem995.Upper
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic
 
 /-!
 # Dyadic counterexamples
@@ -9,6 +14,8 @@ Group binary digits into words, with a power-of-two base chosen separately for e
 Each stage tests consecutive disjoint words for a zero. Grouping these tests by trial
 lets one hit contribute to every term in the second half of a dyadic partial sum.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Asymptotics Set
 open scoped ENNReal Topology
@@ -54,7 +61,7 @@ private def miss (d l : ℕ) : Set ℝ :=
   {x | ∀ j < l, (d : ℝ)⁻¹ ≤ dilate (d ^ j) x}
 
 private lemma measurable_miss (d l : ℕ) : MeasurableSet (miss d l) := by
-  simp only [miss, setOf_forall]
+  simp only [miss, ofPred_forall]
   exact MeasurableSet.iInter (fun j => MeasurableSet.iInter fun _ =>
     measurableSet_le measurable_const (measurable_dilate _))
 
@@ -73,7 +80,7 @@ private lemma measure_miss (d : ℕ) (hd : 0 < d) (l : ℕ) :
       filter_upwards [ae_restrict_mem (μ := volume) (s := Ico (0 : ℝ) 1) measurableSet_Ico]
         with x hx
       have he' : x ∈ E ↔ ∀ j < l, (d : ℝ)⁻¹ ≤ dilate (d ^ (j + 1)) x := by
-        simp only [E, mem_preimage, miss, mem_setOf_eq, dilate_mul, pow_succ']
+        simp only [E, mem_preimage, miss, mem_ofPred_eq, dilate_mul, pow_succ']
       have h0 : dilate (d ^ 0) x = x := by simp [dilate, Int.fract_eq_self.mpr hx]
       apply propext
       change (∀ j < l + 1, _ ≤ dilate (d ^ j) x) ↔ x ∈ E ∧ ¬(x ∈ E ∧ x ∈ Ico 0 _)
@@ -86,7 +93,7 @@ private lemma measure_miss (d : ℕ) (hd : 0 < d) (l : ℕ) :
         · rw [h0]
           exact le_of_not_gt fun h => hfirst ⟨ht, h⟩
         · exact ht j (by omega)
-    rw [measureReal_congr hsets, measureReal_diff inter_subset_left (hE.inter measurableSet_Ico),
+    rw [measureReal_congr hsets, measureReal_sdiff inter_subset_left (hE.inter measurableSet_Ico),
       he, first_digit d hd (measurable_miss d l), ih, pow_succ]
     ring
 
@@ -318,7 +325,7 @@ private lemma spike_function (p : Schedule) : ∃ F : ℝ → ℝ, MemLp F 2 μ�
   let g (s : ℕ) := (p.spike s).indicator (fun _ => ENNReal.ofReal (p.height s ^ 2))
   have hm s : Measurable (g s) := measurable_const.indicator (measurable_miss ..).compl
   let G x := ∑' s, g s x
-  have hG : Measurable G := Measurable.ennreal_tsum hm
+  have hG : Measurable G := Measurable.tsum hm
   have hfin : (∫⁻ x, G x ∂μ₁) ≠ ⊤ := by
     rw [show (∫⁻ x, G x ∂μ₁) = _ from lintegral_tsum (fun s => (hm s).aemeasurable)]
     have hs : Summable fun s : ℕ => 2 * (1 / 4 : ℝ) ^ s :=
@@ -337,7 +344,7 @@ private lemma spike_function (p : Schedule) : ∃ F : ℝ → ℝ, MemLp F 2 μ�
       integrable_toReal_of_lintegral_ne_top hG.aemeasurable hfin
   · filter_upwards [ae_lt_top' hG.aemeasurable hfin] with x hx
     intro s hs
-    have hle : g s x ≤ G x := ENNReal.le_tsum s
+    have hle : g s x ≤ G x := ENNReal.le_tsum (f := fun s => g s x) s
     simp only [g, indicator_of_mem hs] at hle
     have := ENNReal.toReal_mono hx.ne hle
     rw [ENNReal.toReal_ofReal (sq_nonneg _)] at this

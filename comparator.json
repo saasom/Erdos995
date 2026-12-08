@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos995.erdos995_disproof",
+    "Erdos995.erdos995_sharp_upper",
+    "Erdos995.erdos995_general_lower",
+    "Erdos995.erdos995_erdos_lower_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

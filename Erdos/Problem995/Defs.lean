@@ -3,20 +3,38 @@ Statement and definitions adapted from google-deepmind/formal-conjectures.
 Copyright 2025–2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Erdős Problem 995 — Core Definitions
+
+Matches `FormalConjectures/ErdosProblems/995.lean` and
+`FormalConjecturesForMathlib/NumberTheory/Lacunary.lean` verbatim.
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Asymptotics Set
 
+/-- A sequence `n : ℕ → ℕ` is lacunary (Hadamard lacunary) if there exists `c > 1`
+such that `c * n k < n (k + 1)` eventually. Matches `FormalConjectures`'s `IsLacunary`. -/
 def IsLacunary (n : ℕ → ℕ) : Prop :=
   ∃ c > (1 : ℝ), ∀ᶠ k in Filter.atTop, c * (n k : ℝ) < (n (k + 1) : ℝ)
 
 namespace Erdos995
 
+/-- The `N`-th partial sum `∑_{k=0}^{N-1} f({α n_k})` of fractional-part dilations. -/
 noncomputable def partialSum (n : ℕ → ℕ) (f : ℝ → ℝ) (α : ℝ) (N : ℕ) : ℝ :=
   ∑ k ∈ Finset.range N, f (Int.fract (α * (n k : ℝ)))
 
+/-- Erdős Problem #995 as formalized in `google-deepmind/formal-conjectures`
+(`FormalConjectures/ErdosProblems/995.lean`): does every lacunary integer sequence `n`
+and every mean-zero `f ∈ L²([0, 1])` satisfy `∑_{k < N} f({α n_k}) = o(N √(log log N))`
+for Lebesgue-a.e. `α ∈ [0, 1]`? -/
 def Erdos995Statement : Prop :=
   ∀ (n : ℕ → ℕ), IsLacunary n → ∀ (f : ℝ → ℝ),
     MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) →

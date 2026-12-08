@@ -1,10 +1,18 @@
-import Erdos.Problem995.Defs
+module
+
+public import Erdos.Problem995.Defs
 import Mathlib.Dynamics.Ergodic.AddCircle
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
+
+/-!
+# Erdős Problem 995 — Universal `o(N √(log N))` Upper Bound
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Asymptotics Set Finset
 open scoped Topology ENNReal
@@ -33,7 +41,9 @@ theorem measurePreserving_fract_mul (n : ℕ) (hn : 0 < n) :
     rw [← hq.map_eq, Measure.map_map hr hq.measurable, Measure.map_congr hret, Measure.map_id]
   have hm : MeasurePreserving (fun y : AddCircle (1 : ℝ) => n • y) volume volume := by
     rcases eq_or_lt_of_le (Nat.succ_le_of_lt hn) with h | h
-    · simpa [← h] using (MeasurePreserving.id (μ := (volume : Measure (AddCircle (1 : ℝ)))))
+    · convert MeasurePreserving.id (volume : Measure (AddCircle (1 : ℝ))) using 1
+      funext y
+      simp [← h]
     · exact (AddCircle.ergodic_nsmul h).1
   have he (x : ℝ) : n • q x = q (x * n) := by
     change n • (x : AddCircle (1 : ℝ)) = ↑(x * ↑n)
@@ -90,7 +100,7 @@ private lemma ae_summable_of_integrals {g : ℕ → ℝ → ℝ}
     simp_rw [← ofReal_integral_eq_lintegral_ofReal (hg _) (ae_of_all _ (hpos _))]
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun t => integral_nonneg (hpos t)) hs]
     exact ENNReal.ofReal_ne_top
-  filter_upwards [ae_lt_top' (AEMeasurable.ennreal_tsum hm) hfin] with x hx
+  filter_upwards [ae_lt_top' (AEMeasurable.tsum hm) hfin] with x hx
   have := ENNReal.tsum_coe_ne_top_iff_summable_coe.mp
     (show (∑' t, ((g t x).toNNReal : ℝ≥0∞)) ≠ ⊤ from hx.ne)
   simpa only [Real.coe_toNNReal _ (hpos _ _)] using this
@@ -113,18 +123,18 @@ private lemma dyadic_excess (n : ℕ → ℕ) (hn : ∀ k, 0 < n k) (f : ℝ →
     simpa only [(hD k).map_eq] using (integral_map (hD k).measurable.aemeasurable hgm).symm
   let A (t : ℕ) (x : ℝ) := (∑ k ∈ range (2 ^ (t + 1)), g t (D k x)) / (2 : ℝ) ^ (t + 1)
   have hA t : Integrable (A t) unitVol :=
-    (integrable_finset_sum _ (fun k _ => hi t k)).div_const _
+    (integrable_finsetSum _ (fun k _ => hi t k)).div_const _
   have hp t x : 0 ≤ A t x := div_nonneg (sum_nonneg (fun _ _ => le_max_right _ _)) (by positivity)
   have heA t : (∫ x, A t x ∂unitVol) = ∫ x, g t x ∂unitVol := by
-    simp [A, integral_div, integral_finset_sum _ (fun k _ => hi t k), he]
+    simp [A, integral_div, integral_finsetSum _ (fun k _ => hi t k), he]
   have hs : Summable fun t => ∫ x, A t x ∂unitVol := by
     simp_rw [heA]
     apply summable_of_sum_range_le (fun _ => integral_nonneg (fun _ => le_max_right _ _))
       (c := ∫ x, (2 / η) * f x ^ 2 ∂unitVol)
     intro m
     change (∑ i ∈ range m, ∫ x, g i x ∂unitVol) ≤ _
-    rw [← integral_finset_sum _ (fun t _ => hg t)]
-    exact integral_mono (integrable_finset_sum _ (fun t _ => hg t)) (hf.integrable_sq.const_mul _)
+    rw [← integral_finsetSum _ (fun t _ => hg t)]
+    exact integral_mono (integrable_finsetSum _ (fun t _ => hg t)) (hf.integrable_sq.const_mul _)
       (fun x => sum_excess_le hη (f x) m)
   exact (ae_summable_of_integrals hA hp hs).mono fun x hx => hx.tendsto_atTop_zero
 

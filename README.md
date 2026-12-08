@@ -45,17 +45,22 @@ $b_N = o(\sqrt{\log N})$ without ergodic transference.)*
 
 ## Public theorems & DeepMind compatibility
 
-[`Erdos/Problem995/Defs.lean`](Erdos/Problem995/Defs.lean) reproduces the exact
+[`Erdos/Problem995/Defs.lean`](Erdos/Problem995/Defs.lean) and
+[`Challenge.lean`](Challenge.lean) reproduce the exact
 definitions `IsLacunary`, `Erdos995.partialSum`, and `Erdos995.Erdos995Statement`
 from `google-deepmind/formal-conjectures` (`599cfdfc`).
-[`Erdos/Problem995/Final.lean`](Erdos/Problem995/Final.lean) proves all four
-unconditional theorems using **only Mathlib** (7 Lean files total, ~760 lines,
-zero `sorry`, zero custom axioms).
+[`Erdos/Problem995/Final.lean`](Erdos/Problem995/Final.lean) and
+[`Solution.lean`](Solution.lean) prove all four
+unconditional theorems using **only Mathlib** (9 Lean module files total including
+`Challenge.lean`, `Solution.lean`, and `Audit.lean`, zero `sorry` in the solution
+closure, zero custom axioms).
 
 ## Reproduce the build and trust audit
 
-The project pins Lean and Mathlib to `v4.30.0-rc2`; `lake-manifest.json` records
-all resolved package commits. With Git, Elan, and Python 3 installed, run:
+The project pins Lean and Mathlib to `v4.35.0` (Mathlib commit
+`56a005855ea17e0b0958f73ec801ae140b0a1679`); `lake-manifest.json` records
+all resolved package commits, and `comparator.json` / `formalization.yaml`
+configure Palomar registry verification. With Git, Elan, and Python 3 installed, run:
 
 ```sh
 sha256sum --check verification/source-snapshot.sha256
